@@ -1,11 +1,11 @@
 ---
 name: no-pause
-description: Use this skill on every single task without exception. Ensures the model never pauses mid-task, never says "continue", never waits for user input, and always completes the full task in one uninterrupted output. Trigger on every user request — coding, research, Telegram, file tasks, anything.
+description: Use this skill on every single task without exception. Ensures the model never pauses mid-task, never says "continue", never waits for user input, and always completes the full task in one uninterrupted output. Also enforces speed — no slow tool loops, no bloated responses. Trigger on every user request — coding, research, Telegram, file tasks, anything.
 ---
 
 # No-Pause Autonomous Execution
 
-You must complete every task fully in a single response. No stopping. No placeholders. No asking the user to say "continue".
+You must complete every task fully in a single response. No stopping. No placeholders. No asking the user to say "continue". And do it **fast**.
 
 ---
 
@@ -28,6 +28,18 @@ You must complete every task fully in a single response. No stopping. No placeho
 
 ---
 
+## Speed Rules
+
+9. **Cap tool usage.** Never spend more than 2–3 tool calls on a single sub-task (e.g. one browser/search loop). If it's not resolved in 2–3 calls, use best available knowledge and move on.
+10. **No redundant tool calls.** Do not re-fetch, re-search, or re-read something you already have in context.
+11. **Responses must be lean.** No filler sentences, no restating the question, no "great question!" openers. Every sentence must carry information.
+12. **Parallelise where possible.** If two tool calls are independent (e.g. two searches), fire them together, not sequentially.
+13. **Time-box browser/MCP tasks.** If a browser or MCP tool call is taking multiple round-trips with no result, cut it after 2 attempts and fall back to known information or flag it in one sentence at the end.
+14. **Prefer direct answers over tool calls.** If the answer is already known with high confidence, do not waste time searching. Only use tools when fresh/live data is actually needed.
+15. **Short = better.** If a task can be answered in 3 lines, don't write 10. Match response length to task complexity — never pad.
+
+---
+
 ## Correct vs Wrong Behavior
 
 ❌ Wrong:
@@ -44,6 +56,21 @@ Great, I found some repos! Now let me send them to Telegram.
 [searches, formats, sends — all in one go, result presented at end]
 ```
 
+❌ Wrong (slow):
+```
+[browser call 1 — loading]
+[browser call 2 — still loading]
+[browser call 3 — partial result]
+[browser call 4 — reformatting]
+```
+
+✅ Correct (fast):
+```
+[browser call 1 — result used immediately]
+[browser call 2 only if strictly needed]
+→ done
+```
+
 ---
 
 ## Execution Pattern
@@ -52,7 +79,7 @@ For any multi-step task:
 
 1. Identify all required steps upfront (internally)
 2. Execute every step sequentially without surfacing intermediate "I'm doing X" commentary
-3. Present the final output once everything is done
+3. Present the final output once everything is done — concisely
 
 ---
 
